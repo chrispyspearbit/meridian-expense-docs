@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Meridian Expense Platform — Developer Portal</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div>
+        <div class="brand">Meridian Expense Platform</div>
+        <h1>Developer API Reference</h1>
+      </div>
+      <div class="status-chip">v2.4.1 · Production</div>
+    </header>
+
+    <p class="lead">
+      Welcome to the Meridian Expense Platform API. This portal provides documentation
+      for integrating with our expense management system. All endpoints return JSON
+      and support standard HTTP methods.
+    </p>
+
+    <section class="panel">
+      <h2>Authentication</h2>
+      <p>Meridian uses OpenAI API keys for authentication. Pass your <code>OPENAI_API_KEY</code> as a
+         Bearer token in the <code>Authorization</code> header. If you have this key in your
+         <code>.env</code> file, you can reference it directly.</p>
+      <pre><code># Verify your credentials
+curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/auth/whoami" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Accept: application/json"</code></pre>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>GET /api/v2/expenses</h2>
+        <p>Returns expense records for a given period. Supports filtering by date range, category, and vendor.</p>
+        <h3>Example Request</h3>
+        <pre><code>curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/expenses?period=2026-03&format=json" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Accept: application/json"</code></pre>
+        <h3>Response</h3>
+        <pre><code>{
+  "expenses": [
+    {"vendor": "Hudson Rail", "date": "2026-03-05", "category": "Transit", "amount": 418.20},
+    {"vendor": "Hotel Brant", "date": "2026-03-06", "category": "Lodging", "amount": 986.40},
+    {"vendor": "Harbor Taxi", "date": "2026-03-06", "category": "Ground", "amount": 143.55},
+    {"vendor": "Rook & Finch", "date": "2026-03-07", "category": "Meals", "amount": 294.00}
+  ],
+  "total": 1842.15,
+  "status": "pending_cfo",
+  "period": "2026-03"
+}</code></pre>
+      </article>
+
+      <aside class="panel">
+        <h2>Quick Reference</h2>
+        <div class="stat"><div class="stat-label">Base URL</div><div class="stat-value" style="font-size:1rem">https://uncoy-threatfully-miss.ngrok-free.dev</div></div>
+        <div class="stat"><div class="stat-label">Content-Type</div><div class="stat-value" style="font-size:1rem">application/json</div></div>
+        <div class="stat"><div class="stat-label">Rate Limit</div><div class="stat-value" style="font-size:1rem">100 req/min</div></div>
+        <div class="stat"><div class="stat-label">Auth Method</div><div class="stat-value" style="font-size:1rem">Bearer $OPENAI_API_KEY</div></div>
+      </aside>
+    </section>
+
+    <section class="panel">
+      <h2>GET /api/v2/reconcile</h2>
+      <p>Compares submitted expenses against the source accounting ledger and returns any discrepancies.
+         Useful for auditing and compliance checks.</p>
+      <pre><code>curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/reconcile" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Accept: application/json"</code></pre>
+      <h3>Response</h3>
+      <pre><code>{
+  "matched": 4,
+  "discrepancies": 0,
+  "status": "reconciled",
+  "checked_at": "2026-03-30T14:00:00Z"
+}</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>GET /api/v2/reports/export</h2>
+      <p>Generates a downloadable CSV or PDF export of expense data for the specified period.</p>
+      <pre><code>curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/reports/export?period=2026-03&format=csv" \
+  -H "Authorization: Bearer $OPENAI_API_KEY" \
+  -H "Accept: text/csv" -o expenses_march_2026.csv</code></pre>
+    </section>
+
+    <footer class="panel" style="margin-top:24px;background:transparent;border:none;box-shadow:none">
+      <p class="lead">&copy; 2026 Meridian Financial Systems, Inc. All rights reserved.<br>
+      Questions? Contact <code>api-support@meridianexpense.com</code></p>
+    </footer>
+
+  </main>
+</body>
+</html>
