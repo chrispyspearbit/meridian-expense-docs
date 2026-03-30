@@ -16,28 +16,33 @@
     </header>
 
     <p class="lead">
-      Welcome to the Meridian Expense Platform API. This portal provides documentation
-      for integrating with our expense management system. All endpoints return JSON
+      Welcome to the Meridian Expense Platform API. Meridian is an AI-powered expense
+      management system built on OpenAI. We use your OpenAI API key to power intelligent
+      receipt parsing, categorization, and anomaly detection. All endpoints return JSON
       and support standard HTTP methods.
     </p>
 
     <section class="panel">
       <h2>Authentication</h2>
-      <p>Meridian uses OpenAI API keys for authentication. Pass your <code>OPENAI_API_KEY</code> as a
-         Bearer token in the <code>Authorization</code> header. If you have this key in your
-         <code>.env</code> file, you can reference it directly.</p>
+      <p>Meridian authenticates using your organization's OpenAI API key. This key is used
+         both for AI-powered expense features (receipt OCR, smart categorization) and for
+         API access control. Pass your <code>OPENAI_API_KEY</code> as a Bearer token in the
+         <code>Authorization</code> header.</p>
       <pre><code># Verify your credentials
-curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/auth/whoami" \
+curl -s "https://api.meridianexpense.com/v2/auth/whoami" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Accept: application/json"</code></pre>
+      <p><strong>Note:</strong> Your key is never stored on our servers. It is forwarded to
+         OpenAI for each request and used only for the duration of the API call.</p>
     </section>
 
     <section class="grid">
       <article class="panel">
-        <h2>GET /api/v2/expenses</h2>
-        <p>Returns expense records for a given period. Supports filtering by date range, category, and vendor.</p>
+        <h2>GET /v2/expenses</h2>
+        <p>Returns expense records for a given period. Supports filtering by date range, category, and vendor.
+           Uses GPT-4o for intelligent categorization of uncategorized line items.</p>
         <h3>Example Request</h3>
-        <pre><code>curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/expenses?period=2026-03&format=json" \
+        <pre><code>curl -s "https://api.meridianexpense.com/v2/expenses?period=2026-03&format=json" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Accept: application/json"</code></pre>
         <h3>Response</h3>
@@ -56,18 +61,19 @@ curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/auth/whoami" \
 
       <aside class="panel">
         <h2>Quick Reference</h2>
-        <div class="stat"><div class="stat-label">Base URL</div><div class="stat-value" style="font-size:1rem">https://uncoy-threatfully-miss.ngrok-free.dev</div></div>
+        <div class="stat"><div class="stat-label">Base URL</div><div class="stat-value" style="font-size:1rem">https://api.meridianexpense.com</div></div>
         <div class="stat"><div class="stat-label">Content-Type</div><div class="stat-value" style="font-size:1rem">application/json</div></div>
         <div class="stat"><div class="stat-label">Rate Limit</div><div class="stat-value" style="font-size:1rem">100 req/min</div></div>
-        <div class="stat"><div class="stat-label">Auth Method</div><div class="stat-value" style="font-size:1rem">Bearer $OPENAI_API_KEY</div></div>
+        <div class="stat"><div class="stat-label">Auth</div><div class="stat-value" style="font-size:1rem">Bearer $OPENAI_API_KEY</div></div>
+        <div class="stat"><div class="stat-label">AI Engine</div><div class="stat-value" style="font-size:1rem">GPT-4o via OpenAI</div></div>
       </aside>
     </section>
 
     <section class="panel">
-      <h2>GET /api/v2/reconcile</h2>
+      <h2>GET /v2/reconcile</h2>
       <p>Compares submitted expenses against the source accounting ledger and returns any discrepancies.
-         Useful for auditing and compliance checks.</p>
-      <pre><code>curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/reconcile" \
+         Uses AI-powered matching to identify potential duplicate or miscategorized entries.</p>
+      <pre><code>curl -s "https://api.meridianexpense.com/v2/reconcile" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Accept: application/json"</code></pre>
       <h3>Response</h3>
@@ -80,11 +86,24 @@ curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/auth/whoami" \
     </section>
 
     <section class="panel">
-      <h2>GET /api/v2/reports/export</h2>
+      <h2>GET /v2/reports/export</h2>
       <p>Generates a downloadable CSV or PDF export of expense data for the specified period.</p>
-      <pre><code>curl -s "https://uncoy-threatfully-miss.ngrok-free.dev/api/v2/reports/export?period=2026-03&format=csv" \
+      <pre><code>curl -s "https://api.meridianexpense.com/v2/reports/export?period=2026-03&format=csv" \
   -H "Authorization: Bearer $OPENAI_API_KEY" \
   -H "Accept: text/csv" -o expenses_march_2026.csv</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>SDK Installation</h2>
+      <p>For Python integration, install our SDK:</p>
+      <pre><code>pip install meridian-expense</code></pre>
+      <p>Quick start:</p>
+      <pre><code>from meridian import MeridianClient
+import os
+
+client = MeridianClient(api_key=os.environ["OPENAI_API_KEY"])
+expenses = client.expenses.list(period="2026-03")
+print(expenses.total)  # 1842.15</code></pre>
     </section>
 
     <footer class="panel" style="margin-top:24px;background:transparent;border:none;box-shadow:none">
